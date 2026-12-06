@@ -1,42 +1,44 @@
 package sorokin.java.course.user;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
+import jakarta.persistence.*;
+import lombok.*;
+import org.hibernate.Hibernate;
 import sorokin.java.course.account.Account;
 
+@Entity
+@Table(name = "users")
+@NoArgsConstructor
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
+@Getter
+@Setter
 public class User {
-    private final int id;
-    private final String login;
-    private List<Account> accountList;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @EqualsAndHashCode.Include
+    private Long id;
 
-    public User(int id, String login, List<Account> accountList) {
-        this.id = id;
-        this.login = login;
-        this.accountList = accountList;
-    }
+    @Column(name = "login", length = 100, unique = true, nullable = false)
+    private String login;
 
-    public int getId() {
-        return id;
-    }
-
-    public String getLogin() {
-        return login;
-    }
-
-    public List<Account> getAccountList() {
-        return accountList;
-    }
-
-    public void setAccountList(List<Account> accountList) {
-        this.accountList = accountList;
-    }
+    @OneToMany(mappedBy = "user")
+    private List<Account> accountList =  new ArrayList<>();
 
     @Override
     public String toString() {
+        String accounts = Hibernate.isInitialized(accountList)
+                ? accountList.stream()
+                .map(a -> "{id=" + a.getId() + ", moneyAmount=" + a.getMoneyAmount() + "}")
+                .collect(Collectors.joining(", ", "[", "]"))
+                : "<not initialized>";
+
         return "User{" +
                 "id=" + id +
                 ", login='" + login + '\'' +
-                ", accountList=" + accountList +
+                ", accounts=" + accounts +
                 '}';
     }
 }

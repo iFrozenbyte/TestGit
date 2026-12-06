@@ -5,11 +5,11 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class AccountProperties {
-    private final int defaultAmount;
+    private final long defaultAmount;
     private final double transferCommission;
 
     public AccountProperties(
-            @Value("${account.default-amount}") int defaultAmount,
+            @Value("${account.default-amount}") long defaultAmount,
             @Value("${account.transfer-commission}") double transferCommission
     ) {
         if (defaultAmount < 0) {
@@ -22,7 +22,7 @@ public class AccountProperties {
         this.transferCommission = transferCommission;
     }
 
-    public int getDefaultAmount() {
+    public long getDefaultAmount() {
         return defaultAmount;
     }
 
