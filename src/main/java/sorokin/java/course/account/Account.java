@@ -1,38 +1,39 @@
 package sorokin.java.course.account;
 
+import jakarta.persistence.*;
+import lombok.*;
+import org.hibernate.Hibernate;
+import sorokin.java.course.user.User;
+
+@Entity
+@Table(name = "accounts")
+@Getter
+@Setter
+@NoArgsConstructor
 public class Account {
 
-    private final int id;
-    private final int userId;
-    private int moneyAmount;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
 
-    public Account(int id, int userId, int moneyAmount) {
-        this.id = id;
-        this.userId = userId;
-        this.moneyAmount = moneyAmount;
-    }
+    @ManyToOne
+    @JoinColumn(name = "user_id")
+    private User user;
 
-    public int getId() {
-        return id;
-    }
+    @Column(name = "money_amount")
+    private Long moneyAmount;
 
-    public int getUserId() {
-        return userId;
-    }
-
-    public int getMoneyAmount() {
-        return moneyAmount;
-    }
-
-    public void setMoneyAmount(int moneyAmount) {
-        if (moneyAmount < 0) {
-            throw new IllegalArgumentException("Attempted to set moneyAmount less than 0");
-        }
+    public Account(User user, long moneyAmount) {
+        this.user = user;
         this.moneyAmount = moneyAmount;
     }
 
     @Override
     public String toString() {
+        long userId = (user != null && Hibernate.isInitialized(user))
+                ? user.getId()
+                : null;
+
         return "Account{" +
                 "id=" + id +
                 ", userId=" + userId +
